@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d5c52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دليل المطابع">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>دليل المطابع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#0d5c52; --brand2:#128072; --brand-ink:#0a4a42;
+  --bg:#f4f6f5; --card:#ffffff; --ink:#0f1f1d; --muted:#64766f;
+  --line:#e6ecea; --tint:#e9f4f1;
+  --ok-bg:#e6f4ee; --ok-ink:#0b6b4f;
+  --warn-bg:#fdf3e2; --warn-ink:#8a5a10;
+  --r:18px;
+  --shadow:0 1px 2px rgba(15,31,29,.05), 0 8px 22px rgba(15,31,29,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+a{text-decoration:none;color:inherit}
+
+/* ============ header ============ */
+header{
+  position:sticky; top:0; z-index:30;
+  background:linear-gradient(160deg,#0b544b 0%,var(--brand) 45%,var(--brand2) 100%);
+  color:#fff; padding:12px 14px 10px;
+  border-radius:0 0 22px 22px;
+  box-shadow:0 8px 22px rgba(13,92,82,.22);
+}
+.topbar{display:flex;align-items:center;gap:10px}
+.logo{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);flex:0 0 auto;
+}
+.titles{flex:1;min-width:0}
+h1{font-size:18px;margin:0;font-weight:900;letter-spacing:-.2px}
+.sub{margin:0;font-size:11px;opacity:.82;font-weight:600}
+.countbox{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);
+  border-radius:13px;padding:3px 10px;text-align:center;min-width:54px;
+}
+.countbox b{display:block;font-size:16px;line-height:1.15;font-weight:900}
+.countbox span{font-size:9.5px;opacity:.85}
+
+.searchwrap{position:relative;margin-top:10px}
+.searchwrap .ico{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.5;pointer-events:none}
+#q{
+  width:100%;border:0;border-radius:13px;padding:11px 36px 11px 36px;
+  font-size:14.5px;font-family:inherit;color:var(--ink);background:#fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.10);outline:none;
+}
+#q::placeholder{color:#9aa8a3}
+#clear{
+  position:absolute;left:7px;top:50%;transform:translateY(-50%);
+  border:0;background:#eef2f0;color:#5b6b68;width:24px;height:24px;border-radius:50%;
+  font-size:12px;cursor:pointer;line-height:1;
+}
+
+.chiprow{display:flex;gap:7px;overflow-x:auto;margin-top:9px;padding-bottom:3px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;scroll-snap-align:center;
+  border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.11);color:#fff;
+  border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
+  white-space:nowrap;transition:background .15s,color .15s,transform .1s;
+}
+.chip .n{opacity:.7;font-weight:600;font-size:11px;margin-inline-start:4px}
+.chip.on{background:#fff;color:var(--brand-ink);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.chip.zero{opacity:.42}
+.chiprow.specs .chip{padding:5px 11px;font-size:12px}
+
+/* ============ list ============ */
+main{padding:12px 14px 92px}
+.seg{display:flex;gap:4px;background:#e7eeeb;border-radius:13px;padding:4px;margin:0 0 10px}
+.seg button{flex:1;border:0;background:transparent;color:#4e5f5a;font-weight:800;font-size:12.5px;padding:8px 4px;border-radius:10px;cursor:pointer;transition:.15s}
+.seg button.on{background:#fff;color:var(--brand-ink);box-shadow:0 1px 5px rgba(15,31,29,.10)}
+.seg button .c{font-size:10.5px;font-weight:700;opacity:.6;margin-inline-start:3px}
+.resultline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:600;margin:0 2px 9px}
+.resultline b{color:var(--brand);font-weight:900}
+.resultline .note{font-size:11px;color:#8b9a95;background:#eef2f0;border-radius:8px;padding:2px 7px}
+
+.card{
+  background:var(--card);border-radius:var(--r);padding:13px 14px 12px;
+  box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:11px;cursor:pointer;
+}
+.card:active{transform:scale(.995)}
+.cardhead{display:flex;align-items:flex-start;gap:8px}
+.cardhead h2{font-size:16.5px;margin:0;font-weight:900;flex:1;line-height:1.35;word-break:break-word;letter-spacing:-.1px}
+.badge{flex:0 0 auto;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;margin-top:3px}
+.badge.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.badge.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:7px;background:#f1f4f3;color:#52625d;border:1px solid #e9eeec}
+.tag.area{background:var(--tint);color:var(--brand-ink);border-color:#dbeae6}
+.addr{
+  margin:8px 0 0;font-size:13px;color:#4e5f5a;display:flex;gap:6px;align-items:flex-start;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.actions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:11px}
+.big{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;border-radius:12px;font-size:13.5px;font-weight:800;border:1px solid transparent;
+}
+.big.call{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(13,92,82,.22)}
+.big.wa{background:#e8f4ef;color:var(--ok-ink);border-color:#d3e9df}
+.big.more{background:#f2f5f4;color:#52625d;border-color:var(--line);padding:0 12px;font-size:12px}
+.big:active{transform:scale(.985)}
+
+/* ============ skeleton / empty ============ */
+.skel{background:#fff;border-radius:var(--r);height:124px;margin-bottom:11px;border:1px solid var(--line);position:relative;overflow:hidden}
+.skel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(148,163,184,.16),transparent);animation:sh 1.2s infinite}
+@keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty .big-ico{font-size:32px;margin-bottom:6px}
+.empty h3{margin:0 0 3px;color:#3b4a46;font-size:15.5px;font-weight:800}
+.empty p{margin:0;font-size:12.5px}
+
+/* ============ bottom sheet ============ */
+#backdrop{position:fixed;inset:0;background:rgba(12,26,24,.42);opacity:0;pointer-events:none;transition:opacity .22s;z-index:40}
+#backdrop.on{opacity:1;pointer-events:auto}
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;
+  border-radius:22px 22px 0 0;max-height:86vh;overflow-y:auto;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 -8px 30px rgba(12,26,24,.18);padding:8px 16px calc(20px + env(safe-area-inset-bottom));
+}
+#sheet.on{transform:translateY(0)}
+.handle{width:44px;height:4px;border-radius:99px;background:#dfe7e4;margin:6px auto 10px}
+.sheet-title{font-size:18px;font-weight:900;margin:0 0 4px;line-height:1.35}
+.sheet-sub{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f0f4f3;font-size:13.5px;align-items:flex-start}
+.row:last-of-type{border-bottom:0}
+.row .k{color:#8b9a95;font-size:12px;min-width:64px;padding-top:2px}
+.row .v{flex:1;color:#26332f;word-break:break-word}
+.row a{color:var(--brand);font-weight:700}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px;font-size:13px;font-weight:800;border:1px solid var(--line);background:#f4f7f6;color:#33443f}
+.pill.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pill.ghost{background:#fff}
+.closebtn{width:100%;margin-top:12px;padding:12px;border-radius:13px;border:1px solid var(--line);background:#f4f7f6;color:#33443f;font-size:14px;font-weight:800;cursor:pointer}
+
+/* ============ footer ============ */
+footer{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);
+}
+footer .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:0 0 auto;box-shadow:0 0 0 3px #dcfce7}
+footer .txt{flex:1;line-height:1.35}
+footer .txt b{color:#33443f;font-weight:800}
+#installBtn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer}
+#refresh{border:1px solid var(--line);background:#f4f7f6;color:#33443f;border-radius:10px;padding:7px 11px;font-size:11.5px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="logo">🖨️</div>
+    <div class="titles">
+      <h1>دليل المطابع</h1>
+      <p class="sub">القاهرة · العاشر من رمضان · العبور</p>
+    </div>
+    <div class="countbox"><b id="totalNum">—</b><span>مطبعة</span></div>
+  </div>
+
+  <div class="searchwrap">
+    <span class="ico">🔍</span>
+    <input id="q" type="search" placeholder="ابحث بالاسم أو العنوان…" autocomplete="off" enterkeyhint="search">
+    <button id="clear" hidden aria-label="مسح">✕</button>
+  </div>
+
+  <div class="chiprow" id="areaChips"></div>
+  <div class="chiprow specs" id="specChips"></div>
+</header>
+
+<main>
+  <div class="seg" id="typeSeg"></div>
+  <div class="resultline">
+    <span id="resLine">جاري التحميل…</span>
+    <span class="note" id="filterNote" hidden></span>
+  </div>
+  <div id="list"></div>
+  <div class="empty" id="empty" hidden>
+    <div class="big-ico">🔎</div>
+    <h3>مفيش نتائج</h3>
+    <p>جرّب كلمة تانية أو شيل الفلاتر</p>
+  </div>
+</main>
+
+<div id="backdrop"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="تفاصيل المطبعة">
+  <div class="handle"></div>
+  <div id="sheetBody"></div>
+</section>
+
+<footer>
+  <span class="dot"></span>
+  <div class="txt">بيانات حية من <b id="sheetName">شيت جوجل</b><br><span id="updated">—</span></div>
+  <button id="installBtn" hidden>تثبيت</button>
+  <button id="refresh">تحديث</button>
+</footer>
+
+<script>
+var SPECS = [
+  {key:'offset',  label:'أوفست',   re:/اوفست|أوفست|offset/i},
+  {key:'digital', label:'ديجيتال', re:/ديجيتال|دچيتال|digital|رقمي/i},
+  {key:'flexo',   label:'فليكسو',  re:/فليكسو|flexo/i},
+  {key:'carton',  label:'كرتون',   re:/كرتون|كرتونة|carton|باكينج|تغليف|علب|packaging/i},
+  {key:'sticker', label:'استيكر',  re:/استيكر|ستيكر|لاصق|sticker|label|ليبل|ليبول/i},
+  {key:'paper',   label:'ورقي',    re:/ورق|paper/i}
+];
+
+var DATA = null;
+var state = {q:'', area:'all', spec:'all', type:'all'};
+var TYPES = [
+  {key:'printer', label:'مطابع'},
+  {key:'agency',  label:'وكالات'}
+];
+var AREA_LABELS = {all: 'كل المناطق'};
+var API_BASE = 'https://script.google.com/macros/s/AKfycbx60kv_nmqzJCuSBmajigCHhxFugNXNJadn8BD_DQCOsDEU7qEdV6gOOVrIbuj1fv-T6Q/exec';
+var deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var b = document.getElementById('installBtn');
+  if (b) b.hidden = false;
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('refresh').addEventListener('click', load);
+  var ib = document.getElementById('installBtn');
+  if (ib) ib.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; ib.hidden = true; });
+  });
+  var q = document.getElementById('q');
+  var t = null;
+  q.addEventListener('input', function () {
+    document.getElementById('clear').hidden = !q.value;
+    clearTimeout(t);
+    t = setTimeout(function () { state.q = q.value; render(); }, 110);
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    q.value = ''; state.q = ''; document.getElementById('clear').hidden = true; render(); q.focus();
+  });
+  document.getElementById('backdrop').addEventListener('click', closeSheet);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  load();
+});
+
+function load() {
+  var list = document.getElementById('list');
+  list.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  document.getElementById('empty').hidden = true;
+  document.getElementById('resLine').textContent = 'جاري التحميل…';
+  var cb = '__printers_' + Date.now();
+  var s = document.createElement('script');
+  var done = false;
+  window[cb] = function (payload) {
+    done = true;
+    try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+    onData(payload);
+  };
+  s.onerror = function () {
+    if (done) return;
+    onError({ message: 'مش قادر أوصل لبيانات الشيت. اتأكد من النت وجرب تحديث.' });
+  };
+  s.src = API_BASE + '?data=1&callback=' + cb + '&t=' + Date.now();
+  document.body.appendChild(s);
+  setTimeout(function () { if (!done) s.onerror(); }, 20000);
+}
+
+function onError(err) {
+  document.getElementById('list').innerHTML = '';
+  document.getElementById('resLine').textContent = 'حصل خطأ في تحميل البيانات';
+  var e = document.getElementById('empty');
+  e.hidden = false;
+  e.innerHTML = '<div class="big-ico">⚠️</div><h3>مش قادر أقرأ الشيت</h3><p>' +
+    esc(err && err.message ? err.message : 'حاول تدوس تحديث') + '</p>';
+}
+
+function onData(payload) {
+  DATA = payload || {rows: [], meta: {}};
+  DATA.rows = (DATA.rows || []).map(prepare);
+
+  var m = DATA.meta || {};
+  document.getElementById('totalNum').textContent = DATA.rows.length;
+  document.getElementById('sheetName').textContent = m.sheetName || 'شيت جوجل';
+  document.getElementById('updated').textContent = m.updatedAt ? ('آخر تحديث: ' + m.updatedAt) : '';
+
+  buildTypeChips();
+  buildAreaChips();
+  buildSpecChips();
+  render();
+}
+
+function prepare(r) {
+  var tt = String(r.type || '');
+  r._types = [];
+  if (/وكال|agency/i.test(tt)) r._types.push('agency');
+  if (/مطبع|print/i.test(tt) || !r._types.length) r._types.push('printer');
+  r._hay = norm([r.name, r.address, r.area, r.specialty, r.email, r.source, tt].join(' '));
+  var tags = [], spec = String(r.specialty || '');
+  for (var i = 0; i < SPECS.length; i++) if (SPECS[i].re.test(spec)) tags.push(SPECS[i].key);
+  r._tags = tags;
+  return r;
+}
+
+function buildTypeChips() {
+  var box = document.getElementById('typeSeg');
+  var counts = {all: DATA.rows.length, printer: 0, agency: 0};
+  DATA.rows.forEach(function (r) {
+    r._types.forEach(function (k) { if (counts[k] !== undefined) counts[k]++; });
+  });
+  var html = '<button data-key="all" class="' + (state.type === 'all' ? 'on' : '') + '">الكل<span class="c">' + counts.all + '</span></button>';
+  TYPES.forEach(function (t) {
+    html += '<button data-key="' + t.key + '" class="' + (state.type === t.key ? 'on' : '') + '">' + t.label +
+      '<span class="c">' + counts[t.key] + '</span></button>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.type = b.getAttribute('data-key');
+      buildTypeChips(); render();
+    });
+  });
+}
+
+function areaList() {
+  var map = {};
+  DATA.rows.forEach(function (r) {
+    var key = norm(r.area) || 'غير محدد';
+    if (!map[key]) map[key] = {key: key, label: r.area || 'غير محدد', n: 0};
+    map[key].n++;
+  });
+  var arr = Object.keys(map).map(function (k) { return map[k]; });
+  var TOP = ['العاشر من رمضان', 'مدينة العبور', 'القاهرة - غير محدد'];
+  function rank(item) {
+    for (var i = 0; i < TOP.length; i++) if (norm(TOP[i]) === item.key) return i;
+    return 99;
+  }
+  arr.sort(function (a, b) {
+    var ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (b.n !== a.n) return b.n - a.n;
+    return a.label.localeCompare(b.label, 'ar');
+  });
+  return arr;
+}
+
+function buildAreaChips() {
+  var box = document.getElementById('areaChips');
+  var areas = areaList();
+  var html = chipHtml('all', 'الكل', DATA.rows.length, state.area === 'all');
+  areas.forEach(function (a) { html += chipHtml(a.key, a.label, a.n, state.area === a.key); });
+  box.innerHTML = html;
+  AREA_LABELS = {all: 'كل المناطق'};
+  areas.forEach(function (a) { AREA_LABELS[a.key] = a.label; });
+  box.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.area = c.getAttribute('data-key');
+      buildAreaChips(); render();
+    });
+  });
+  var on = box.querySelector('.chip.on');
+  if (on && on.scrollIntoView) on.scrollIntoView({inline: 'center', block: 'nearest'});
+}
+
+function buildSpecChips() {
+  var box = document.getElementById('specChips');
+  var html = chipHtml('all', 'كل التخصصات', '', state.spec === 'all');
+  SPECS.forEach(function (s) {
+    var n = DATA.rows.filter(function (r) { return r._tags.indexOf(s.key) > -1; }).length;
+    html += chipHtml(s.key, s.label, n, state.spec === s.key);
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.spec = c.getAttribute('data-key');
+      buildSpecChips(); render();
+    });
+  });
+  var on = box.querySelector('.chip.on');
+  if (on && on.scrollIntoView) on.scrollIntoView({inline: 'center', block: 'nearest'});
+}
+
+function chipHtml(key, label, n, on) {
+  var zero = (n === 0) ? ' zero' : '';
+  return '<button class="chip' + (on ? ' on' : '') + zero + '" data-key="' + esc(key) + '">' +
+    esc(label) + (n !== '' && n !== null && n !== undefined ? '<span class="n">' + n + '</span>' : '') + '</button>';
+}
+
+function currentRows() {
+  var q = norm(state.q);
+  return DATA.rows.filter(function (r) {
+    if (state.type !== 'all' && r._types.indexOf(state.type) < 0) return false;
+    if (state.area !== 'all' && (norm(r.area) || 'غير محدد') !== state.area) return false;
+    if (state.spec !== 'all' && r._tags.indexOf(state.spec) < 0) return false;
+    if (q && r._hay.indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function render() {
+  var rows = currentRows();
+  document.getElementById('resLine').innerHTML = 'عرض <b>' + rows.length + '</b> من ' + DATA.rows.length + ' مطبعة';
+
+  var bits = [];
+  if (state.type !== 'all') bits.push(state.type === 'agency' ? 'وكالات' : 'مطابع');
+  if (state.area !== 'all') bits.push(AREA_LABELS[state.area] || 'منطقة');
+  if (state.spec !== 'all') {
+    var sm = SPECS.filter(function (x) { return x.key === state.spec; })[0];
+    if (sm) bits.push(sm.label);
+  }
+  if (norm(state.q)) bits.push('بحث');
+  var note = document.getElementById('filterNote');
+  note.textContent = bits.join(' · ');
+  note.hidden = !bits.length;
+
+  var list = document.getElementById('list');
+  if (!rows.length) {
+    list.innerHTML = '';
+    var e = document.getElementById('empty');
+    e.hidden = false;
+    e.innerHTML = '<div class="big-ico">🔎</div><h3>مفيش نتائج</h3><p>جرّب كلمة تانية أو شيل الفلاتر</p>';
+    return;
+  }
+  document.getElementById('empty').hidden = true;
+  var html = '';
+  for (var i = 0; i < rows.length; i++) html += cardHtml(rows[i], i);
+  list.innerHTML = html;
+  list.querySelectorAll('.card').forEach(function (c, i) {
+    c.addEventListener('click', function (ev) {
+      if (ev.target.closest('a')) return;
+      openSheet(rows[i]);
+    });
+  });
+}
+
+function cardHtml(r, idx) {
+  var tags = '<span class="tag area">' + esc(r.area) + '</span>';
+  if (r._types.indexOf('agency') > -1) tags += '<span class="tag">وكالة</span>';
+  r._tags.forEach(function (k) {
+    var s = SPECS.filter(function (x) { return x.key === k; })[0];
+    if (s) tags += '<span class="tag">' + esc(s.label) + '</span>';
+  });
+
+  var badge = r.verified
+    ? '<span class="badge ok">✔ متأكد</span>'
+    : '<span class="badge warn">محتاج تأكيد</span>';
+
+  var tel = r.mobile[0] || r.landline[0] || '';
+  var callBtn = tel
+    ? '<a class="big call" href="' + esc(telHref(tel)) + '">📞 اتصال</a>'
+    : '<span class="big call" style="opacity:.45">مفيش رقم</span>';
+
+  var waBtn = r.mobile.length
+    ? '<a class="big wa" href="' + esc(waHref(r.mobile[0])) + '" target="_blank" rel="noopener">واتساب</a>'
+    : '';
+
+  return '<article class="card" data-i="' + idx + '">' +
+    '<div class="cardhead"><h2>' + esc(r.name) + '</h2>' + badge + '</div>' +
+    '<div class="tags">' + tags + '</div>' +
+    (r.address ? '<p class="addr">' + esc(r.address) + '</p>' : '') +
+    '<div class="actions">' + callBtn + waBtn + '<button class="big more" type="button">تفاصيل</button></div>' +
+    '</article>';
+}
+
+function openSheet(r) {
+  var body = document.getElementById('sheetBody');
+  var rowsHtml = '';
+
+  rowsHtml += '<h3 class="sheet-title">' + esc(r.name) + '</h3>';
+  rowsHtml += '<div class="sheet-sub"><span class="tag area">' + esc(r.area) + '</span>' +
+    (r.verified ? '<span class="badge ok">✔ متأكد</span>' : '<span class="badge warn">محتاج تأكيد</span>') +
+    r._tags.map(function (k) {
+      var s = SPECS.filter(function (x) { return x.key === k; })[0];
+      return s ? '<span class="tag">' + esc(s.label) + '</span>' : '';
+    }).join('') + '</div>';
+
+  if (r.address) rowsHtml += rowHtml('العنوان', esc(r.address));
+
+  var phones = [];
+  r.landline.forEach(function (p) { phones.push({num: p, kind: 'أرضي'}); });
+  r.mobile.forEach(function (p) { phones.push({num: p, kind: 'موبايل'}); });
+  if (phones.length) {
+    rowsHtml += rowHtml('الأرقام', phones.map(function (p) {
+      return '<div style="display:flex;align-items:center;gap:8px;margin:3px 0">' +
+        '<a href="' + esc(telHref(p.num)) + '" style="direction:ltr;font-weight:800">' + esc(p.num) + '</a>' +
+        '<span style="font-size:11px;color:#8b9a95">' + p.kind + '</span>' +
+        '<button class="pill ghost" type="button" style="padding:4px 8px;font-size:11px" onclick="copyNum(\'' + esc(p.num) + '\')">نسخ</button>' +
+        '</div>';
+    }).join(''));
+  }
+
+  if (r.email.length) {
+    rowsHtml += rowHtml('الإيميل', r.email.map(function (m) {
+      return '<a href="mailto:' + esc(m) + '">' + esc(m) + '</a>';
+    }).join('<br>'));
+  }
+  if (r.website) {
+    rowsHtml += rowHtml('الموقع', '<a href="' + esc(r.website) + '" target="_blank" rel="noopener">' + esc(r.websiteLabel) + '</a>');
+  }
+  if (r.specialty) rowsHtml += rowHtml('التخصص', esc(r.specialty));
+  if (r.sourceUrl) {
+    rowsHtml += rowHtml('المصدر', '<a href="' + esc(r.sourceUrl) + '" target="_blank" rel="noopener">فتح صفحة المصدر ↗</a>');
+  } else if (r.source) {
+    rowsHtml += rowHtml('المصدر', esc(r.source));
+  }
+  rowsHtml += rowHtml('حالة التحقق', esc(r.verifyText));
+
+  var acts = '';
+  if (r.mobile.length) acts += '<a class="pill primary" href="' + esc(waHref(r.mobile[0])) + '" target="_blank" rel="noopener">واتساب</a>';
+  var tel = r.mobile[0] || r.landline[0] || '';
+  if (tel) acts += '<a class="pill" href="' + esc(telHref(tel)) + '">اتصال</a>';
+  if (r.email.length) acts += '<a class="pill" href="mailto:' + esc(r.email[0]) + '">إيميل</a>';
+  if (r.website) acts += '<a class="pill" href="' + esc(r.website) + '" target="_blank" rel="noopener">الموقع</a>';
+  rowsHtml += '<div class="sheet-actions">' + acts + '</div>';
+  rowsHtml += '<button class="closebtn" type="button" onclick="closeSheet()">إغلاق</button>';
+
+  body.innerHTML = rowsHtml;
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('backdrop').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+
+function rowHtml(k, v) {
+  return '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+}
+
+function closeSheet() {
+  document.getElementById('sheet').classList.remove('on');
+  document.getElementById('backdrop').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+function copyNum(num) {
+  var done = function () { toast('اتنسخ الرقم'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num).then(done).catch(function () { fallbackCopy(num, done); });
+  } else fallbackCopy(num, done);
+}
+function fallbackCopy(txt, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function toast(msg) {
+  var d = document.createElement('div');
+  d.textContent = msg;
+  d.style.cssText = 'position:fixed;bottom:74px;right:50%;transform:translateX(50%);background:#0d5c52;color:#fff;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.2)';
+  document.body.appendChild(d);
+  setTimeout(function () { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; }, 1100);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1500);
+}
+
+/* ---------- helpers ---------- */
+function telHref(num) {
+  var d = String(num || '').trim().replace(/[^\d+]/g, '');
+  if (d.indexOf('+') === 0) return 'tel:' + d;
+  d = d.replace(/^00/, '');
+  if (d.indexOf('20') === 0 && d.length >= 11) return 'tel:+' + d;
+  if (d.charAt(0) === '0') return 'tel:+20' + d.slice(1);
+  return 'tel:' + d;
+}
+function waHref(num) {
+  var d = String(num || '').replace(/[^\d]/g, '');
+  d = d.replace(/^00/, '');
+  if (d.indexOf('20') !== 0) {
+    if (d.charAt(0) === '0') d = '20' + d.slice(1);
+    else d = '20' + d;
+  }
+  return 'https://wa.me/' + d;
+}
+function norm(s) {
+  return String(s === null || s === undefined ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^\w\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>

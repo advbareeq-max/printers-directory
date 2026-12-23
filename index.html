@@ -273,22 +273,47 @@ function load() {
   list.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   document.getElementById('empty').hidden = true;
   document.getElementById('resLine').textContent = 'جاري التحميل…';
+  var got = false;
+
+  /* 1) نسخة محلية على نفس النطاق: أسرع وأضمن (مفيش CORS) */
+  try {
+    fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('snapshot'); return r.json(); })
+      .then(function (payload) {
+        if (!got && payload && payload.rows && payload.rows.length) { got = true; onData(payload, true); }
+      })
+      .catch(function () {})
+      .then(function () { loadLive(got); });
+  } catch (e) { loadLive(got); }
+}
+
+/* 2) تحديث حي من الشيت عبر JSONP (بيتخطى CORS) */
+function loadLive(haveSnapshot) {
   var cb = '__printers_' + Date.now();
   var s = document.createElement('script');
   var done = false;
   window[cb] = function (payload) {
+    if (done) return;
     done = true;
     try { delete window[cb]; } catch (e) { window[cb] = undefined; }
     if (s.parentNode) s.parentNode.removeChild(s);
-    onData(payload);
+    if (payload && payload.rows && payload.rows.length) onData(payload, false);
   };
-  s.onerror = function () {
+  function fail() {
     if (done) return;
-    onError({ message: 'مش قادر أوصل لبيانات الشيت. اتأكد من النت وجرب تحديث.' });
-  };
+    done = true;
+    if (s.parentNode) s.parentNode.removeChild(s);
+    if (!haveSnapshot && !(DATA && DATA.rows && DATA.rows.length)) {
+      onError({ message: 'مش قادر أوصل لبيانات الشيت. اتأكد من النت وجرب تاني.' });
+    } else {
+      var u = document.getElementById('updated');
+      if (u) u.textContent = 'نسخة محفوظة — التحديث الحي مش متاح دلوقتي';
+    }
+  }
+  s.onerror = fail;
   s.src = API_BASE + '?data=1&callback=' + cb + '&t=' + Date.now();
   document.body.appendChild(s);
-  setTimeout(function () { if (!done) s.onerror(); }, 20000);
+  setTimeout(fail, 45000);
 }
 
 function onError(err) {
@@ -297,17 +322,21 @@ function onError(err) {
   var e = document.getElementById('empty');
   e.hidden = false;
   e.innerHTML = '<div class="big-ico">⚠️</div><h3>مش قادر أقرأ الشيت</h3><p>' +
-    esc(err && err.message ? err.message : 'حاول تدوس تحديث') + '</p>';
+    esc(err && err.message ? err.message : 'حاول تدوس تحديث') + '</p>' +
+    '<button onclick="load()" style="margin-top:12px;border:0;background:#0d5c52;color:#fff;border-radius:12px;padding:11px 22px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer">إعادة المحاولة</button>';
 }
 
-function onData(payload) {
+function onData(payload, fromSnapshot) {
+  window.__fromSnapshot = !!fromSnapshot;
   DATA = payload || {rows: [], meta: {}};
   DATA.rows = (DATA.rows || []).map(prepare);
 
   var m = DATA.meta || {};
   document.getElementById('totalNum').textContent = DATA.rows.length;
   document.getElementById('sheetName').textContent = m.sheetName || 'شيت جوجل';
-  document.getElementById('updated').textContent = m.updatedAt ? ('آخر تحديث: ' + m.updatedAt) : '';
+  document.getElementById('updated').textContent = fromSnapshot
+    ? ('نسخة محفوظة' + (m.updatedAt ? ' · ' + m.updatedAt : '') + ' — بجيب أحدث بيانات…')
+    : (m.updatedAt ? ('آخر تحديث: ' + m.updatedAt) : '');
 
   buildTypeChips();
   buildAreaChips();
@@ -316,6 +345,16 @@ function onData(payload) {
 }
 
 function prepare(r) {
+  r.mobile = r.mobile || [];
+  r.landline = r.landline || [];
+  r.email = r.email || [];
+  r.website = r.website || '';
+  r.websiteLabel = r.websiteLabel || 'الموقع';
+  r.specialty = r.specialty || '';
+  r.address = r.address || '';
+  r.area = r.area || '';
+  if (r.verified === undefined) r.verified = false;
+  r.verifyText = r.verifyText || (r.verified ? 'متأكد' : 'محتاج تأكيد');
   var tt = String(r.type || '');
   r._types = [];
   if (/وكال|agency/i.test(tt)) r._types.push('agency');

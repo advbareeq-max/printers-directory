@@ -177,7 +177,7 @@ footer .txt b{color:#33443f;font-weight:800}
       <h1>دليل المطابع</h1>
       <p class="sub">القاهرة · العاشر من رمضان · العبور</p>
     </div>
-    <div class="countbox"><b id="totalNum">—</b><span>مطبعة</span></div>
+    <div class="countbox"><b id="totalNum">—</b><span>جهة</span></div>
   </div>
 
   <div class="searchwrap">
@@ -229,10 +229,7 @@ var SPECS = [
 
 var DATA = null;
 var state = {q:'', area:'all', spec:'all', type:'all'};
-var TYPES = [
-  {key:'printer', label:'مطابع'},
-  {key:'agency',  label:'وكالات'}
-];
+var TYPE_FALLBACK = 'مطبعة';
 var AREA_LABELS = {all: 'كل المناطق'};
 var API_BASE = 'https://script.google.com/macros/s/AKfycbx60kv_nmqzJCuSBmajigCHhxFugNXNJadn8BD_DQCOsDEU7qEdV6gOOVrIbuj1fv-T6Q/exec';
 var deferredPrompt = null;
@@ -338,6 +335,8 @@ function onData(payload, fromSnapshot) {
   window.__fromSnapshot = !!fromSnapshot;
   DATA = payload || {rows: [], meta: {}};
   DATA.rows = (DATA.rows || []).map(prepare);
+  DATA.types = buildTypes(DATA.rows);
+  if (state.type !== 'all' && !DATA.types.some(function (t) { return t.key === state.type; })) state.type = 'all';
 
   var m = DATA.meta || {};
   document.getElementById('totalNum').textContent = DATA.rows.length;
@@ -364,9 +363,8 @@ function prepare(r) {
   if (r.verified === undefined) r.verified = false;
   r.verifyText = r.verifyText || (r.verified ? 'متأكد' : 'محتاج تأكيد');
   var tt = String(r.type || '');
-  r._types = [];
-  if (/وكال|agency/i.test(tt)) r._types.push('agency');
-  if (/مطبع|print/i.test(tt) || !r._types.length) r._types.push('printer');
+  r._typeRaw = String(tt || '').trim() || TYPE_FALLBACK;
+  r._types = [norm(r._typeRaw)];
   r._hay = norm([r.name, r.address, r.area, r.specialty, r.email, r.source, tt].join(' '));
   var tags = [], spec = String(r.specialty || '');
   for (var i = 0; i < SPECS.length; i++) if (SPECS[i].re.test(spec)) tags.push(SPECS[i].key);
@@ -374,16 +372,24 @@ function prepare(r) {
   return r;
 }
 
+function buildTypes(rows) {
+  var map = {}, order = [];
+  rows.forEach(function (r) {
+    var k = r._types[0];
+    if (!map[k]) { map[k] = {key: k, label: r._typeRaw, n: 0}; order.push(k); }
+    map[k].n++;
+  });
+  var arr = order.map(function (k) { return map[k]; });
+  arr.sort(function (a, b) { return b.n - a.n; });
+  return arr;
+}
+
 function buildTypeChips() {
   var box = document.getElementById('typeSeg');
-  var counts = {all: DATA.rows.length, printer: 0, agency: 0};
-  DATA.rows.forEach(function (r) {
-    r._types.forEach(function (k) { if (counts[k] !== undefined) counts[k]++; });
-  });
-  var html = '<button data-key="all" class="' + (state.type === 'all' ? 'on' : '') + '">الكل<span class="c">' + counts.all + '</span></button>';
-  TYPES.forEach(function (t) {
-    html += '<button data-key="' + t.key + '" class="' + (state.type === t.key ? 'on' : '') + '">' + t.label +
-      '<span class="c">' + counts[t.key] + '</span></button>';
+  var html = '<button data-key="all" class="' + (state.type === 'all' ? 'on' : '') + '">الكل<span class="c">' + DATA.rows.length + '</span></button>';
+  (DATA.types || []).forEach(function (t) {
+    html += '<button data-key="' + esc(t.key) + '" class="' + (state.type === t.key ? 'on' : '') + '">' +
+      esc(t.label) + '<span class="c">' + t.n + '</span></button>';
   });
   box.innerHTML = html;
   box.querySelectorAll('button').forEach(function (b) {
@@ -471,10 +477,13 @@ function currentRows() {
 
 function render() {
   var rows = currentRows();
-  document.getElementById('resLine').innerHTML = 'عرض <b>' + rows.length + '</b> من ' + DATA.rows.length + ' مطبعة';
+  document.getElementById('resLine').innerHTML = 'عرض <b>' + rows.length + '</b> من ' + DATA.rows.length;
 
   var bits = [];
-  if (state.type !== 'all') bits.push(state.type === 'agency' ? 'وكالات' : 'مطابع');
+  if (state.type !== 'all') {
+    var tm = (DATA.types || []).filter(function (x) { return x.key === state.type; })[0];
+    bits.push(tm ? tm.label : state.type);
+  }
   if (state.area !== 'all') bits.push(AREA_LABELS[state.area] || 'منطقة');
   if (state.spec !== 'all') {
     var sm = SPECS.filter(function (x) { return x.key === state.spec; })[0];
@@ -507,7 +516,7 @@ function render() {
 
 function cardHtml(r, idx) {
   var tags = '<span class="tag area">' + esc(r.area) + '</span>';
-  if (r._types.indexOf('agency') > -1) tags += '<span class="tag">وكالة</span>';
+  if (norm(r._typeRaw) !== norm(TYPE_FALLBACK)) tags += '<span class="tag">' + esc(r._typeRaw) + '</span>';
   r._tags.forEach(function (k) {
     var s = SPECS.filter(function (x) { return x.key === k; })[0];
     if (s) tags += '<span class="tag">' + esc(s.label) + '</span>';

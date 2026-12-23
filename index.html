@@ -263,7 +263,15 @@ document.addEventListener('DOMContentLoaded', function () {
     q.value = ''; state.q = ''; document.getElementById('clear').hidden = true; render(); q.focus();
   });
   document.getElementById('backdrop').addEventListener('click', closeSheet);
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+  if ('serviceWorker' in navigator) {
+    var hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadCtrl && !window.__swReloaded) { window.__swReloaded = 1; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      if (reg && reg.update) reg.update();
+    }).catch(function () {});
+  }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
   load();
 });
